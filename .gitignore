@@ -12,3 +12,8 @@ captures/
 
 # El APK se publica como release de GitHub, no se versiona
 *.apk
+
+# Claves de firma: NUNCA subirlas
+keystore.properties
+*.jks
+*.keystore

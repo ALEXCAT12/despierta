@@ -4,10 +4,8 @@ App de Android que bloquea apps en un horario elegido (por defecto 06:00–08:00
 
 ## APK
 
-- `app/build/outputs/apk/debug/app-debug.apk`
-- Copia lista para usar: `~/Downloads/Despierta.apk`
-
-Firmado con el certificado debug de Android (válido para instalar como app de terceros; no apto para Google Play).
+- **Release firmado:** descárgalo desde https://github.com/ALEXCAT12/despierta/releases/latest (asset `Despierta-release-v1.0.0.apk`). Es el recomendado.
+- **Debug:** `app/build/outputs/apk/debug/app-debug.apk`, firmado con el certificado debug estándar de Android.
 
 ## Instalación
 
@@ -36,6 +34,16 @@ En la pantalla principal, pulsa **Abrir diagnóstico** (dentro de la tarjeta Per
 - dibuja un **cuadro rojo de prueba** durante 2,5 s para confirmar que el reto puede aparecer sobre otras apps;
 - muestra ajustes concretos según la marca (Xiaomi/Redmi/POCO, Samsung, Huawei/Honor, OPPO/realme/OnePlus, vivo/iQOO, Pixel).
 
+## Capturas
+
+Pantalla principal (permisos, horario y apps):
+
+![Pantalla principal](docs/screenshots/pantalla-principal.png)
+
+Ventana de bloqueo con el reto matemático:
+
+![Reto matemático](docs/screenshots/reto-matematico.png)
+
 ## Cómo funciona
 
 - Un **servicio de accesibilidad** detecta el cambio de ventana y, si la app abierta está en la lista y estás dentro del horario, vuelve al escritorio y muestra directamente una **ventana de bloqueo** con el reto. Se dibuja como overlay porque Android/HyperOS bloquea abrir Activities desde segundo plano.
@@ -54,6 +62,28 @@ cd Despierta
 ```
 
 El APK queda en `app/build/outputs/apk/debug/app-debug.apk`. También puedes abrir el proyecto directamente en Android Studio.
+
+## Firmado y licencia
+
+El APK de release publicado en GitHub está firmado con una clave propia. El keystore **no está en el repositorio**; si quieres generar tu propio release:
+
+```bash
+keytool -genkeypair -v -keystore mi-clave.jks -alias despierta \
+  -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Crea un archivo `keystore.properties` en la raíz (ignorado por Git):
+
+```properties
+storeFile=/ruta/absoluta/mi-clave.jks
+storePassword=...
+keyAlias=despierta
+keyPassword=...
+```
+
+Y compila con `./gradlew assembleRelease`. El APK queda en `app/build/outputs/apk/release/app-release.apk`.
+
+Licencia: **MIT**. Consulta el archivo `LICENSE`.
 
 ## Limitaciones
 
