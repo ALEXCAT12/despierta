@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Despierta</string>
+    <string name="accessibility_label">Despierta - bloqueo matutino</string>
+    <string name="accessibility_description">Detecta cuándo se abren TikTok o Instagram dentro del horario bloqueado y muestra un reto de matemáticas antes de permitirlos.</string>
+    <string name="channel_name">Bloqueo activo</string>
+    <string name="channel_description">Aviso permanente de que el bloqueo por horario está en marcha.</string>
+</resources>

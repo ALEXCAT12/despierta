@@ -1,0 +1,63 @@
+# Despierta
+
+App de Android que bloquea apps en un horario elegido (por defecto 06:00–08:00) y solo las desbloquea antes si resuelves una serie de problemas de matemáticas. Funciona **sin root** y complementa Bienestar Digital, que sigue aplicando el resto del día.
+
+## APK
+
+- `app/build/outputs/apk/debug/app-debug.apk`
+- Copia lista para usar: `~/Downloads/Despierta.apk`
+
+Firmado con el certificado debug de Android (válido para instalar como app de terceros; no apto para Google Play).
+
+## Instalación
+
+1. Pasa el APK al móvil y ábrelo (hay que permitir "Instalar aplicaciones desconocidas").
+2. Abre **Despierta**.
+3. En la tarjeta **Permisos**, pulsa **Activar** en:
+   - **Accesibilidad**: imprescindible; detecta cuándo se abre TikTok/Instagram.
+   - **Mostrar sobre otras apps**: imprescindible; es la ventana del reto. Si la concedes después de instalar, vuelve a abrir la app.
+   - **Notificaciones** (Android 13+): para el aviso permanente.
+   - **Sin optimización de batería**: recomendado para que el servicio no se detenga.
+4. Ajusta el horario, las apps y la dificultad/cantidad de problemas en la pantalla principal.
+5. Deja el interruptor **Bloqueo por horario** activado.
+
+Si tienes el móvil conectado por USB con depuración activada, también puedes instalarlo con:
+
+```bash
+~/AndroidDev/sdk/platform-tools/adb install -r ~/Downloads/Despierta.apk
+```
+
+## Diagnóstico
+
+En la pantalla principal, pulsa **Abrir diagnóstico** (dentro de la tarjeta Permisos). Esa pantalla:
+
+- comprueba que el servicio de accesibilidad esté realmente conectado, no solo marcado como activo;
+- verifica superposición, notificaciones y optimización de batería;
+- dibuja un **cuadro rojo de prueba** durante 2,5 s para confirmar que el reto puede aparecer sobre otras apps;
+- muestra ajustes concretos según la marca (Xiaomi/Redmi/POCO, Samsung, Huawei/Honor, OPPO/realme/OnePlus, vivo/iQOO, Pixel).
+
+## Cómo funciona
+
+- Un **servicio de accesibilidad** detecta el cambio de ventana y, si la app abierta está en la lista y estás dentro del horario, vuelve al escritorio y muestra directamente una **ventana de bloqueo** con el reto. Se dibuja como overlay porque Android/HyperOS bloquea abrir Activities desde segundo plano.
+- El reto genera problemas nuevos (sumas/restas, tablas, divisiones exactas u operaciones combinadas, según dificultad). No se puede cerrar con el botón atrás.
+- Al resolverlos, las apps quedan desbloqueadas **hasta la hora de fin** de la ventana configurada; al llegar esa hora vuelven a bloquearse al día siguiente.
+- Un **servicio en primer plano** muestra el estado y se reinicia al encender el móvil.
+
+## Compilar
+
+Necesitas JDK 17 y Android SDK 35 (el wrapper descarga Gradle 8.7 automáticamente). Con el SDK configurado en `local.properties` o en `ANDROID_HOME`:
+
+```bash
+export JAVA_HOME=/ruta/a/jdk-17
+cd Despierta
+./gradlew assembleDebug
+```
+
+El APK queda en `app/build/outputs/apk/debug/app-debug.apk`. También puedes abrir el proyecto directamente en Android Studio.
+
+## Limitaciones
+
+- Sin root no es posible impedir que alguien desactive los permisos desde Ajustes; la app pone fricción, no una barrera de seguridad.
+- Los nombres de paquete por defecto son `com.zhiliaoapp.musically` (TikTok) y `com.instagram.android`. Usa **Elegir apps** para seleccionar las tuyas reales si difieren.
+- Si tu ROM mata servicios en segundo plano, activa la exención de batería; el servicio de accesibilidad sigue siendo el que aplica el bloqueo.
+- Se eligió **Kotlin + Jetpack Compose** en lugar de Rust: Rust no tiene una capa de UI nativa para Android y añadiría NDK sin ventaja real para este caso. La lógica es ligera y el APK pesa ~9 MB.

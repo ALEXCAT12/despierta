@@ -1,0 +1,14 @@
+# Archivos locales / del sistema
+local.properties
+.gradle/
+.idea/
+*.iml
+.DS_Store
+
+# Salidas de compilación
+build/
+app/build/
+captures/
+
+# El APK se publica como release de GitHub, no se versiona
+*.apk
