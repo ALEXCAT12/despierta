@@ -297,6 +297,32 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                 }
             }
 
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color(0x1AFFFFFF), contentColor = NeonWhite),
+                border = BorderStroke(1.dp, NeonOrange.copy(alpha = 0.7f))
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text("Apps de banca (Nu, etc.)", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "Los bancos bloquean el ingreso cuando detectan cualquier servicio de " +
+                            "accesibilidad activo. Despierta solo observa cambios de ventana: " +
+                            "no lee tu pantalla y no tiene permiso de internet. Para usar Nu, " +
+                            "desactiva el servicio y vuelve a activarlo cuando termines.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    ActionButton("Pausar accesibilidad para banca", R.drawable.ic_edge_gear) {
+                        openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "Al reactivarlo, abre Despierta para ver el check en verde.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+
             ActionButton("Abrir ajustes de accesibilidad", R.drawable.ic_edge_gear) {
                 openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS)
             }

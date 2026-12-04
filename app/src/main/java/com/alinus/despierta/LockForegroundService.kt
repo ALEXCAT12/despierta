@@ -62,10 +62,13 @@ class LockForegroundService : Service() {
         val store = SettingsStore(this)
         val start = ScheduleLogic.formatMinutes(store.window.startMinutes)
         val end = ScheduleLogic.formatMinutes(store.window.endMinutes)
-        val text = if (store.unlockedUntil > System.currentTimeMillis()) {
-            "Desbloqueado hasta las ${ScheduleLogic.formatMillis(store.unlockedUntil)}"
-        } else {
-            "Bloqueo de $start a $end · resuelve matemáticas para entrar antes"
+        val text = when {
+            !Permissions.isAccessibilityEnabled(this) ->
+                "Bloqueo pausado: la accesibilidad está desactivada. Toca para reactivar."
+            store.unlockedUntil > System.currentTimeMillis() ->
+                "Desbloqueado hasta las ${ScheduleLogic.formatMillis(store.unlockedUntil)}"
+            else ->
+                "Bloqueo de $start a $end · resuelve matemáticas para entrar antes"
         }
 
         val openApp = PendingIntent.getActivity(

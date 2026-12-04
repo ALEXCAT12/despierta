@@ -110,6 +110,7 @@ Las tipografías **Orbitron** y **Space Grotesk** son de Google Fonts, licencia 
 ## Limitaciones
 
 - Sin root no es posible impedir que alguien desactive los permisos desde Ajustes; la app pone fricción, no una barrera de seguridad.
+- **Bancos (Nu, etc.)**: pueden bloquear el ingreso si detectan un servicio de accesibilidad activo, aunque Despierta solo observa cambios de ventana, no lee la pantalla y no tiene permiso de internet. En Diagnóstico hay un atajo para pausar la accesibilidad mientras usas la banca y reactivarla después. El aviso permanente también indica cuándo el bloqueo está pausado.
 - Los nombres de paquete por defecto son `com.zhiliaoapp.musically` (TikTok) y `com.instagram.android`. Usa **Elegir apps** para seleccionar las tuyas reales si difieren.
 - Si tu ROM mata servicios en segundo plano, activa la exención de batería; el servicio de accesibilidad sigue siendo el que aplica el bloqueo.
 
