@@ -51,10 +51,6 @@ Pantalla de diagnóstico (permisos reales, prueba de superposición y consejos p
 
 ![Diagnóstico](docs/screenshots/diagnostico.png)
 
-Icono de la app en el launcher:
-
-![Icono](docs/screenshots/icono-launcher.png)
-
 ## Dificultades
 
 - **Fácil**: sumas y restas pequeñas.
