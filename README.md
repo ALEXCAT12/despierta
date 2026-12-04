@@ -112,4 +112,4 @@ Las tipografías **Orbitron** y **Space Grotesk** son de Google Fonts, licencia 
 - Sin root no es posible impedir que alguien desactive los permisos desde Ajustes; la app pone fricción, no una barrera de seguridad.
 - Los nombres de paquete por defecto son `com.zhiliaoapp.musically` (TikTok) y `com.instagram.android`. Usa **Elegir apps** para seleccionar las tuyas reales si difieren.
 - Si tu ROM mata servicios en segundo plano, activa la exención de batería; el servicio de accesibilidad sigue siendo el que aplica el bloqueo.
-- Se eligió **Kotlin + Jetpack Compose** en lugar de Rust: Rust no tiene una capa de UI nativa para Android y añadiría NDK sin ventaja real para este caso. La lógica es ligera y el APK pesa ~9 MB.
+
