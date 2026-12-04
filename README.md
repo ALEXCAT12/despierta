@@ -41,9 +41,13 @@ Pantalla principal (permisos, horario y apps):
 
 ![Pantalla principal](docs/screenshots/pantalla-principal.png)
 
-Ventana de bloqueo con el reto matemático:
+Ventana de bloqueo con el reto matemático y el botón para salir al inicio:
 
 ![Reto matemático](docs/screenshots/reto-matematico.png)
+
+Pantalla de diagnóstico (permisos reales, prueba de superposición y consejos por marca):
+
+![Diagnóstico](docs/screenshots/diagnostico.png)
 
 ## Dificultades
 
