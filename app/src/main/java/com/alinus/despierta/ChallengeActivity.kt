@@ -5,8 +5,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 import com.alinus.despierta.ui.ChallengeScreen
 import com.alinus.despierta.ui.DespiertaTheme
+import com.alinus.despierta.ui.NeonBackdrop
 
 class ChallengeActivity : ComponentActivity() {
 
@@ -25,7 +29,10 @@ class ChallengeActivity : ComponentActivity() {
 
         setContent {
             DespiertaTheme {
-                ChallengeScreen(onFinished = { finish() })
+                Box(Modifier.fillMaxSize()) {
+                    NeonBackdrop()
+                    ChallengeScreen(onFinished = { finish() })
+                }
             }
         }
     }

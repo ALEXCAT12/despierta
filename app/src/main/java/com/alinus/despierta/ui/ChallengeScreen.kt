@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -68,8 +71,16 @@ fun ChallengeScreen(onFinished: () -> Unit) {
     }
 
     Scaffold(
+        containerColor = Color.Transparent,
+        contentColor = NeonWhite,
         topBar = {
-            TopAppBar(title = { Text("Reto para desbloquear") })
+            TopAppBar(
+                title = { Text("Reto para desbloquear") },
+                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0x22081414),
+                    titleContentColor = NeonWhite
+                )
+            )
         }
     ) { padding ->
         Column(
@@ -90,7 +101,9 @@ fun ChallengeScreen(onFinished: () -> Unit) {
                 Spacer(Modifier.height(16.dp))
                 Text(
                     "¡Bien hecho!",
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        shadow = Shadow(NeonGreen, blurRadius = 18f)
+                    ),
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(Modifier.height(8.dp))
@@ -100,7 +113,14 @@ fun ChallengeScreen(onFinished: () -> Unit) {
                     textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(32.dp))
-                Button(onClick = onFinished, modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = onFinished,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = NeonGreen,
+                        contentColor = DeepBackground
+                    )
+                ) {
                     Text("Entendido")
                 }
             } else {
@@ -141,7 +161,14 @@ fun ChallengeScreen(onFinished: () -> Unit) {
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(16.dp))
-                Button(onClick = { check() }, modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = { check() },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = NeonPurple,
+                        contentColor = Color.White
+                    )
+                ) {
                     Text("Comprobar")
                 }
                 Spacer(Modifier.height(24.dp))

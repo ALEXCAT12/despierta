@@ -2,7 +2,6 @@ package com.alinus.despierta.ui
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.PixelFormat
 import android.net.Uri
 import android.os.Build
@@ -12,6 +11,7 @@ import android.provider.Settings
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.TextView
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,6 +37,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -44,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -144,8 +147,8 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
         val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         val box = TextView(context).apply {
             text = "PRUEBA DESPIERTA"
-            setBackgroundColor(Color.rgb(200, 45, 40))
-            setTextColor(Color.WHITE)
+            setBackgroundColor(android.graphics.Color.rgb(200, 45, 40))
+            setTextColor(android.graphics.Color.WHITE)
             textSize = 16f
             setPadding(24, 24, 24, 24)
         }
@@ -191,9 +194,15 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
     }
 
     Scaffold(
+        containerColor = Color.Transparent,
+        contentColor = NeonWhite,
         topBar = {
             TopAppBar(
                 title = { Text("Diagnóstico") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0x22081414),
+                    titleContentColor = NeonWhite
+                ),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -212,7 +221,11 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Comprobaciones", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Comprobaciones",
+                style = MaterialTheme.typography.titleMedium,
+                color = NeonWhite
+            )
             checks.forEach { check ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -230,11 +243,21 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                     }
                 }
             }
-            Button(onClick = { refresh() }, modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = { refresh() },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = NeonPurple,
+                    contentColor = Color.White
+                )
+            ) {
                 Text("Volver a comprobar")
             }
 
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color(0x1AFFFFFF), contentColor = NeonWhite),
+                border = BorderStroke(1.dp, Color(0x55B026FF))
+            ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Prueba real de superposición", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(8.dp))
@@ -244,7 +267,14 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                         style = MaterialTheme.typography.bodySmall
                     )
                     Spacer(Modifier.height(12.dp))
-                    Button(onClick = { showRedBoxTest() }, modifier = Modifier.fillMaxWidth()) {
+                    Button(
+                        onClick = { showRedBoxTest() },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = NeonPurple,
+                            contentColor = Color.White
+                        )
+                    ) {
                         Text("Mostrar cuadro rojo")
                     }
                     if (overlayFailure != null) {
@@ -254,7 +284,10 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                 }
             }
 
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color(0x1AFFFFFF), contentColor = NeonWhite),
+                border = BorderStroke(1.dp, Color(0x55B026FF))
+            ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Tu móvil", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(8.dp))
@@ -325,7 +358,12 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
 
 @Composable
 private fun ActionButton(text: String, iconRes: Int, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonWhite),
+        border = BorderStroke(1.dp, NeonBlue.copy(alpha = 0.6f))
+    ) {
         Icon(
             painter = painterResource(iconRes),
             contentDescription = null,

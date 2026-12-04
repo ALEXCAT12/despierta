@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -22,16 +23,20 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -47,6 +52,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -126,6 +133,8 @@ fun MainScreen() {
     }
 
     Scaffold(
+        containerColor = Color.Transparent,
+        contentColor = NeonWhite,
         topBar = {
             TopAppBar(
                 title = {
@@ -133,16 +142,21 @@ fun MainScreen() {
                         Icon(
                             painter = painterResource(R.drawable.ic_edge_alarm),
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            tint = NeonPurple,
                             modifier = Modifier.size(26.dp)
                         )
                         Spacer(Modifier.width(10.dp))
-                        Text("Despierta")
+                        Text(
+                            "Despierta",
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                shadow = Shadow(NeonPurple, blurRadius = 14f)
+                            )
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    containerColor = Color(0x22081414),
+                    titleContentColor = NeonWhite
                 )
             )
         }
@@ -206,7 +220,9 @@ fun MainScreen() {
                 Spacer(Modifier.height(12.dp))
                 OutlinedButton(
                     onClick = { showDiagnostics = true },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonWhite),
+                    border = BorderStroke(1.dp, NeonPurple.copy(alpha = 0.8f))
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_edge_sliders),
@@ -218,7 +234,10 @@ fun MainScreen() {
                 }
             }
 
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color(0x2AB026FF), contentColor = NeonWhite),
+                border = BorderStroke(1.dp, NeonPurple.copy(alpha = 0.8f))
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -231,6 +250,12 @@ fun MainScreen() {
                     Spacer(Modifier.width(12.dp))
                     Switch(
                         checked = enabled,
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = NeonPurple,
+                            checkedTrackColor = Color(0x66FFFFFF),
+                            uncheckedThumbColor = Color(0xFFB9B2C7),
+                            uncheckedTrackColor = Color(0x33FFFFFF)
+                        ),
                         onCheckedChange = { value ->
                             enabled = value
                             store.enabled = value
@@ -278,7 +303,12 @@ fun MainScreen() {
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(Modifier.height(12.dp))
-                OutlinedButton(onClick = { showPicker = true }, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = { showPicker = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonWhite),
+                    border = BorderStroke(1.dp, NeonBlue.copy(alpha = 0.7f))
+                ) {
                     Text("Elegir apps")
                 }
             }
@@ -291,6 +321,13 @@ fun MainScreen() {
                     Difficulty.ALL.forEach { difficulty ->
                         FilterChip(
                             selected = difficultyName == difficulty.name,
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = Color(0x1FFFFFFF),
+                                labelColor = NeonWhite,
+                                selectedContainerColor = NeonPurple.copy(alpha = 0.75f),
+                                selectedLabelColor = Color.White,
+                                selectedLeadingIconColor = Color.White
+                            ),
                             onClick = {
                                 difficultyName = difficulty.name
                                 store.difficulty = difficulty.name
@@ -315,6 +352,11 @@ fun MainScreen() {
                 Text("Problemas a resolver: $problemCount")
                 Slider(
                     value = problemCount.toFloat(),
+                    colors = SliderDefaults.colors(
+                        thumbColor = NeonOrange,
+                        activeTrackColor = NeonGreen,
+                        inactiveTrackColor = Color(0x44FFFFFF)
+                    ),
                     onValueChange = {
                         problemCount = it.toInt()
                         store.problemCount = it.toInt()
@@ -344,7 +386,9 @@ fun MainScreen() {
                             Intent(context, ChallengeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         )
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonWhite),
+                    border = BorderStroke(1.dp, NeonGreen.copy(alpha = 0.7f))
                 ) {
                     Text("Probar el reto")
                 }
@@ -406,7 +450,10 @@ fun MainScreen() {
 
 @Composable
 private fun SectionCard(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Color(0x1AFFFFFF), contentColor = NeonWhite),
+        border = BorderStroke(1.dp, Color(0x55B026FF))
+    ) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(12.dp))

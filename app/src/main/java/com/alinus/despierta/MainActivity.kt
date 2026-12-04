@@ -4,8 +4,12 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 import com.alinus.despierta.ui.DespiertaTheme
 import com.alinus.despierta.ui.MainScreen
+import com.alinus.despierta.ui.NeonBackdrop
 
 class MainActivity : ComponentActivity() {
 
@@ -13,7 +17,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             DespiertaTheme {
-                MainScreen()
+                Box(Modifier.fillMaxSize()) {
+                    NeonBackdrop()
+                    MainScreen()
+                }
             }
         }
     }

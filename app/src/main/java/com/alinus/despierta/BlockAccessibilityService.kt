@@ -132,7 +132,10 @@ class BlockAccessibilityService : AccessibilityService() {
         val root = LinearLayout(themedContext).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.rgb(28, 20, 17))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(18, 8, 36), Color.rgb(6, 24, 38))
+            )
             setPadding(64, 140, 64, 140)
             isClickable = true
             isFocusable = true
@@ -145,14 +148,14 @@ class BlockAccessibilityService : AccessibilityService() {
 
         val icon = ImageView(themedContext).apply {
             setImageResource(R.drawable.ic_edge_lock)
-            setColorFilter(Color.rgb(255, 190, 156))
+            setColorFilter(Color.rgb(176, 38, 255))
             layoutParams = LinearLayout.LayoutParams(120, 120)
         }
 
         val title = TextView(themedContext).apply {
             text = "App bloqueada"
             textSize = 26f
-            setTextColor(Color.rgb(255, 190, 156))
+            setTextColor(Color.rgb(176, 38, 255))
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
         }
@@ -195,6 +198,8 @@ class BlockAccessibilityService : AccessibilityService() {
         }
         val button = Button(themedContext).apply {
             text = "Comprobar"
+            setTextColor(Color.WHITE)
+            setBackgroundColor(Color.rgb(176, 38, 255))
             setOnClickListener {
                 val value = input.text.toString().trim().toIntOrNull()
                 error.text = ""
@@ -231,7 +236,7 @@ class BlockAccessibilityService : AccessibilityService() {
             text = "Salir al inicio (las apps siguen bloqueadas)"
             textSize = 13f
             setTextColor(Color.WHITE)
-            setBackgroundColor(Color.rgb(92, 79, 72))
+            setBackgroundColor(Color.rgb(18, 42, 58))
             setPadding(16, 12, 16, 12)
             setOnClickListener { exitChallenge() }
         }

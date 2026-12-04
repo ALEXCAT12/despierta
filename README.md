@@ -2,6 +2,8 @@
 
 App de Android que bloquea apps en un horario elegido (por defecto 06:00–08:00) y solo las desbloquea antes si resuelves una serie de problemas de matemáticas. Funciona **sin root** y complementa Bienestar Digital, que sigue aplicando el resto del día.
 
+Interfaz neón con tarjetas translúcidas, fondos difuminados y colores morado, verde, naranja, azul y blanco.
+
 ## APK
 
 - **Release firmado:** descárgalo desde https://github.com/ALEXCAT12/despierta/releases/latest (asset `Despierta-release-v1.0.0.apk`). Es el recomendado.
@@ -105,6 +107,9 @@ Y compila con `./gradlew assembleRelease`. El APK queda en `app/build/outputs/ap
 Licencia: **MIT**. Consulta el archivo `LICENSE`.
 
 Los iconos usados (convertidos a `vectorDrawable`) provienen del paquete **Edge_Icons**, que acompañaba el set de assets; gracias por compartirlos.
+
+Las tipografías **Orbitron** y **Space Grotesk** son de Google Fonts, licencia SIL Open Font License (OFL), y se incluyen en `app/src/main/res/font`.
+
 
 ## Limitaciones
 
