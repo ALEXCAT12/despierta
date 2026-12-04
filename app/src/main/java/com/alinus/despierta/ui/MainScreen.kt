@@ -16,12 +16,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -50,12 +48,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.alinus.despierta.ChallengeActivity
 import com.alinus.despierta.Difficulty
+import com.alinus.despierta.R
 import com.alinus.despierta.LockForegroundService
 import com.alinus.despierta.Permissions
 import com.alinus.despierta.ScheduleLogic
@@ -128,7 +128,18 @@ fun MainScreen() {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Despierta") },
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_edge_alarm),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(26.dp)
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text("Despierta")
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -147,7 +158,8 @@ fun MainScreen() {
                 PermissionRow(
                     label = "Accesibilidad (necesario)",
                     ok = accessibilityOk,
-                    optional = false
+                    optional = false,
+                    iconRes = R.drawable.ic_edge_gear
                 ) {
                     context.startActivity(
                         Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -156,7 +168,8 @@ fun MainScreen() {
                 PermissionRow(
                     label = "Mostrar sobre otras apps (necesario)",
                     ok = overlayOk,
-                    optional = false
+                    optional = false,
+                    iconRes = R.drawable.ic_edge_eye
                 ) {
                     context.startActivity(
                         Intent(
@@ -169,7 +182,8 @@ fun MainScreen() {
                     PermissionRow(
                         label = "Notificaciones",
                         ok = notificationsOk,
-                        optional = false
+                        optional = false,
+                        iconRes = R.drawable.ic_edge_bell
                     ) {
                         requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
@@ -177,7 +191,8 @@ fun MainScreen() {
                 PermissionRow(
                     label = "Sin optimización de batería (recomendado)",
                     ok = batteryOk,
-                    optional = true
+                    optional = true,
+                    iconRes = R.drawable.ic_edge_battery
                 ) {
                     runCatching {
                         context.startActivity(
@@ -193,6 +208,12 @@ fun MainScreen() {
                     onClick = { showDiagnostics = true },
                     modifier = Modifier.fillMaxWidth()
                 ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_edge_sliders),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
                     Text("Abrir diagnóstico")
                 }
             }
@@ -273,6 +294,13 @@ fun MainScreen() {
                             onClick = {
                                 difficultyName = difficulty.name
                                 store.difficulty = difficulty.name
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(difficultyIcon(difficulty.name)),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
                             },
                             label = { Text(difficulty.label) }
                         )
@@ -387,13 +415,29 @@ private fun SectionCard(title: String, content: @Composable ColumnScope.() -> Un
     }
 }
 
+private fun difficultyIcon(name: String): Int = when (name) {
+    "FACIL" -> R.drawable.ic_edge_star
+    "MEDIA" -> R.drawable.ic_edge_education
+    "DIFICIL" -> R.drawable.ic_edge_bolt
+    "EXPERTO" -> R.drawable.ic_edge_award
+    "MAESTRO" -> R.drawable.ic_edge_rocket
+    else -> R.drawable.ic_edge_star
+}
+
 @Composable
-private fun PermissionRow(label: String, ok: Boolean, optional: Boolean, onClick: () -> Unit) {
+private fun PermissionRow(
+    label: String,
+    ok: Boolean,
+    optional: Boolean,
+    iconRes: Int,
+    onClick: () -> Unit
+) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Icon(
-            imageVector = if (ok) Icons.Filled.Check else Icons.Filled.Settings,
+            painter = painterResource(iconRes),
             contentDescription = null,
-            tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+            tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+            modifier = Modifier.size(22.dp)
         )
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {

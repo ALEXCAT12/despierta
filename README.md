@@ -49,6 +49,10 @@ Pantalla de diagnóstico (permisos reales, prueba de superposición y consejos p
 
 ![Diagnóstico](docs/screenshots/diagnostico.png)
 
+Icono de la app en el launcher:
+
+![Icono](docs/screenshots/icono-launcher.png)
+
 ## Dificultades
 
 - **Fácil**: sumas y restas pequeñas.
@@ -99,6 +103,8 @@ keyPassword=...
 Y compila con `./gradlew assembleRelease`. El APK queda en `app/build/outputs/apk/release/app-release.apk`.
 
 Licencia: **MIT**. Consulta el archivo `LICENSE`.
+
+Los iconos usados (convertidos a `vectorDrawable`) provienen del paquete **Edge_Icons**, que acompañaba el set de assets; gracias por compartirlos.
 
 ## Limitaciones
 

@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -39,7 +37,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.alinus.despierta.R
 import com.alinus.despierta.SettingsStore
 
 data class AppInfo(val pkg: String, val label: String, val icon: ImageBitmap?)
@@ -95,7 +95,10 @@ fun AppPickerScreen(store: SettingsStore, onBack: () -> Unit) {
                 title = { Text("Apps bloqueadas") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                        Icon(
+                            painter = painterResource(R.drawable.ic_edge_arrow_left),
+                            contentDescription = "Volver"
+                        )
                     }
                 }
             )

@@ -17,6 +17,7 @@ import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.view.accessibility.AccessibilityEvent
@@ -142,6 +143,12 @@ class BlockAccessibilityService : AccessibilityService() {
             )
         }
 
+        val icon = ImageView(themedContext).apply {
+            setImageResource(R.drawable.ic_edge_lock)
+            setColorFilter(Color.rgb(255, 190, 156))
+            layoutParams = LinearLayout.LayoutParams(120, 120)
+        }
+
         val title = TextView(themedContext).apply {
             text = "App bloqueada"
             textSize = 26f
@@ -229,6 +236,7 @@ class BlockAccessibilityService : AccessibilityService() {
             setOnClickListener { exitChallenge() }
         }
 
+        root.addView(icon)
         root.addView(title)
         root.addView(subtitle)
         root.addView(progress)
