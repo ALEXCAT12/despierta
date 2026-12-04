@@ -45,6 +45,16 @@ Ventana de bloqueo con el reto matemático:
 
 ![Reto matemático](docs/screenshots/reto-matematico.png)
 
+## Dificultades
+
+- **Fácil**: sumas y restas pequeñas.
+- **Media**: tablas, divisiones exactas y mezclas.
+- **Difícil**: operaciones combinadas.
+- **Experto**: multiplicaciones de dos cifras, cuadrados, paréntesis y divisiones grandes.
+- **Maestro**: expresiones de varios pasos, diferencia de cuadrados y productos triples.
+
+También eliges la cantidad de problemas (1–10). Todos tienen respuesta entera y no negativa; hay tests automáticos que lo verifican.
+
 ## Cómo funciona
 
 - Un **servicio de accesibilidad** detecta el cambio de ventana y, si la app abierta está en la lista y estás dentro del horario, vuelve al escritorio y muestra directamente una **ventana de bloqueo** con el reto. Se dibuja como overlay porque Android/HyperOS bloquea abrir Activities desde segundo plano.

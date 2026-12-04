@@ -6,7 +6,9 @@ import kotlin.random.Random
 enum class Difficulty(val label: String, val description: String) {
     FACIL("Fácil", "Sumas y restas pequeñas"),
     MEDIA("Media", "Tablas, divisiones y mezclas"),
-    DIFICIL("Difícil", "Operaciones combinadas");
+    DIFICIL("Difícil", "Operaciones combinadas"),
+    EXPERTO("Experto", "Multiplicaciones largas, cuadrados y divisiones grandes"),
+    MAESTRO("Maestro", "Expresiones de varios pasos y productos triples");
 
     companion object {
         val ALL = entries
@@ -52,28 +54,95 @@ object MathGenerator {
 
         Difficulty.DIFICIL -> when (Random.nextInt(4)) {
             0 -> {
-                val a = Random.nextInt(3, 10)
-                val b = Random.nextInt(4, 13)
-                val c = Random.nextInt(5, 31)
+                val a = Random.nextInt(4, 13)
+                val b = Random.nextInt(5, 16)
+                val c = Random.nextInt(10, 61)
                 MathProblem("$a × $b + $c", a * b + c)
             }
             1 -> {
-                val a = Random.nextInt(4, 10)
-                val b = Random.nextInt(4, 13)
+                val a = Random.nextInt(4, 13)
+                val b = Random.nextInt(5, 16)
                 val c = Random.nextInt(1, a * b)
                 MathProblem("$a × $b − $c", a * b - c)
             }
             2 -> {
-                val a = Random.nextInt(2, 10)
-                val b = Random.nextInt(2, 10)
-                val c = Random.nextInt(3, 13)
+                val a = Random.nextInt(3, 13)
+                val b = Random.nextInt(3, 13)
+                val c = Random.nextInt(4, 16)
                 MathProblem("($a + $b) × $c", (a + b) * c)
             }
             else -> {
-                val divisor = Random.nextInt(3, 10)
-                val result = Random.nextInt(3, 13)
-                val c = Random.nextInt(1, 21)
+                val divisor = Random.nextInt(4, 13)
+                val result = Random.nextInt(4, 16)
+                val c = Random.nextInt(1, 31)
                 MathProblem("${divisor * result} ÷ $divisor + $c", result + c)
+            }
+        }
+
+        Difficulty.EXPERTO -> when (Random.nextInt(4)) {
+            0 -> {
+                val a = Random.nextInt(11, 100)
+                val b = Random.nextInt(3, 10)
+                MathProblem("$a × $b", a * b)
+            }
+            1 -> {
+                val a = Random.nextInt(6, 16)
+                val b = Random.nextInt(1, 31)
+                if (Random.nextBoolean()) {
+                    MathProblem("$a × $a + $b", a * a + b)
+                } else {
+                    MathProblem("$a × $a − $b", a * a - b)
+                }
+            }
+            2 -> {
+                val a = Random.nextInt(5, 21)
+                val b = Random.nextInt(3, 16)
+                val c = Random.nextInt(11, 26)
+                val d = Random.nextInt(2, 10)
+                MathProblem("($a + $b) × ($c − $d)", (a + b) * (c - d))
+            }
+            else -> {
+                val divisor = Random.nextInt(11, 26)
+                val result = Random.nextInt(4, 13)
+                val c = Random.nextInt(1, result + 1)
+                MathProblem("${divisor * result} ÷ $divisor − $c", result - c)
+            }
+        }
+
+        Difficulty.MAESTRO -> when (Random.nextInt(5)) {
+            0 -> {
+                val a = Random.nextInt(6, 16)
+                val b = Random.nextInt(4, 13)
+                val c = Random.nextInt(5, 15)
+                val d = Random.nextInt(3, 11)
+                val e = Random.nextInt(1, 21)
+                MathProblem("$a × $b + $c × $d − $e", a * b + c * d - e)
+            }
+            1 -> {
+                val a = Random.nextInt(5, 16)
+                val b = Random.nextInt(4, 13)
+                val c = Random.nextInt(5, 16)
+                val d = Random.nextInt(3, 11)
+                val e = Random.nextInt(1, 41)
+                MathProblem("($a + $b) × ($c + $d) − $e", (a + b) * (c + d) - e)
+            }
+            2 -> {
+                val a = Random.nextInt(4, 13)
+                val b = Random.nextInt(3, 10)
+                val c = Random.nextInt(3, 10)
+                MathProblem("$a × $b × $c", a * b * c)
+            }
+            3 -> {
+                val a = Random.nextInt(12, 26)
+                val b = Random.nextInt(3, a)
+                MathProblem("$a × $a − $b × $b", a * a - b * b)
+            }
+            else -> {
+                val divisor = Random.nextInt(6, 16)
+                val result = Random.nextInt(10, 31)
+                val c = Random.nextInt(2, 13)
+                val d = Random.nextInt(2, 10)
+                MathProblem("${divisor * result} ÷ $divisor + $c × $d", result + c * d)
             }
         }
     }
