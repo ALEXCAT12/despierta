@@ -32,6 +32,7 @@ En la pantalla principal, pulsa **Abrir diagnóstico** (dentro de la tarjeta Per
 - comprueba que el servicio de accesibilidad esté realmente conectado, no solo marcado como activo;
 - verifica superposición, notificaciones y optimización de batería;
 - dibuja un **cuadro rojo de prueba** durante 2,5 s para confirmar que el reto puede aparecer sobre otras apps;
+- permite **probar la ventana de bloqueo real** con `Probar ventana de bloqueo (y el botón Salir)`, sin cambiar tu horario;
 - muestra ajustes concretos según la marca (Xiaomi/Redmi/POCO, Samsung, Huawei/Honor, OPPO/realme/OnePlus, vivo/iQOO, Pixel).
 
 ## Capturas
@@ -47,9 +48,9 @@ Ventana de bloqueo con el reto matemático:
 ## Cómo funciona
 
 - Un **servicio de accesibilidad** detecta el cambio de ventana y, si la app abierta está en la lista y estás dentro del horario, vuelve al escritorio y muestra directamente una **ventana de bloqueo** con el reto. Se dibuja como overlay porque Android/HyperOS bloquea abrir Activities desde segundo plano.
-- El reto genera problemas nuevos (sumas/restas, tablas, divisiones exactas u operaciones combinadas, según dificultad). No se puede cerrar con el botón atrás.
+- El reto genera problemas nuevos (sumas/restas, tablas, divisiones exactas u operaciones combinadas, según dificultad). Puedes salir con el botón **Salir al inicio** o con Atrás; las apps siguen bloqueadas hasta que resuelvas el reto o llegue la hora de fin.
 - Al resolverlos, las apps quedan desbloqueadas **hasta la hora de fin** de la ventana configurada; al llegar esa hora vuelven a bloquearse al día siguiente.
-- Un **servicio en primer plano** muestra el estado y se reinicia al encender el móvil.
+- Un **servicio en primer plano** muestra el estado y se reinicia al encender el móvil. Si al arrancar falta algún permiso de la app, aparece una notificación avisándote.
 
 ## Compilar
 

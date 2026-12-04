@@ -11,6 +11,7 @@ import android.text.InputType
 import android.util.Log
 import android.view.ContextThemeWrapper
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
@@ -31,6 +32,7 @@ class BlockAccessibilityService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
     private val windowManager: WindowManager by lazy { getSystemService(Context.WINDOW_SERVICE) as WindowManager }
     private var overlayView: View? = null
+    private var overlayIsTest = false
     private var lastBlockAt = 0L
 
     private val overlayTicker = object : Runnable {
@@ -39,7 +41,7 @@ class BlockAccessibilityService : AccessibilityService() {
             val stillBlocked = store.enabled &&
                 ScheduleLogic.isInside(Calendar.getInstance(), store.window) &&
                 System.currentTimeMillis() >= store.unlockedUntil
-            if (!stillBlocked) removeOverlay()
+            if (!stillBlocked && !overlayIsTest) removeOverlay()
             handler.postDelayed(this, 3_000L)
         }
     }
@@ -47,6 +49,7 @@ class BlockAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         isConnected = true
+        instance = this
         handler.removeCallbacks(overlayTicker)
         handler.post(overlayTicker)
     }
@@ -79,6 +82,7 @@ class BlockAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         isConnected = false
+        instance = null
         handler.removeCallbacksAndMessages(null)
         removeOverlay()
         super.onDestroy()
@@ -87,9 +91,22 @@ class BlockAccessibilityService : AccessibilityService() {
     private fun removeOverlay() {
         overlayView?.let { runCatching { windowManager.removeViewImmediate(it) } }
         overlayView = null
+        overlayIsTest = false
     }
 
-    private fun showChallengeOverlay(packageName: String) {
+    /** Sale del reto sin desbloquear las apps: vuelve al escritorio. */
+    private fun exitChallenge() {
+        removeOverlay()
+        performGlobalAction(GLOBAL_ACTION_HOME)
+    }
+
+    /** Lo usa la pantalla de diagnóstico para probar la ventana real sin tocar el horario. */
+    fun showTestOverlay() {
+        if (!isConnected) return
+        handler.post { showChallengeOverlay("com.instagram.android", testMode = true) }
+    }
+
+    private fun showChallengeOverlay(packageName: String, testMode: Boolean = false) {
         if (overlayView != null) return
         val store = SettingsStore(this)
         val problems = MathGenerator.generateList(store.difficultyEnum, store.problemCount)
@@ -102,12 +119,23 @@ class BlockAccessibilityService : AccessibilityService() {
 
         val themedContext = ContextThemeWrapper(this, R.style.Theme_Despierta)
 
+        val exitOnBack = View.OnKeyListener { _, keyCode, event ->
+            if (keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
+                exitChallenge()
+                true
+            } else {
+                false
+            }
+        }
+
         val root = LinearLayout(themedContext).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setBackgroundColor(Color.rgb(28, 20, 17))
             setPadding(64, 140, 64, 140)
             isClickable = true
+            isFocusable = true
+            setOnKeyListener(exitOnBack)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.MATCH_PARENT
@@ -149,6 +177,7 @@ class BlockAccessibilityService : AccessibilityService() {
             setHintTextColor(Color.rgb(150, 140, 135))
             gravity = Gravity.CENTER
             isSingleLine = true
+            setOnKeyListener(exitOnBack)
         }
         val error = TextView(themedContext).apply {
             text = ""
@@ -166,10 +195,14 @@ class BlockAccessibilityService : AccessibilityService() {
                 if (value == problems[index].answer) {
                     index++
                     if (index >= problems.size) {
-                        store.unlockedUntil = ScheduleLogic.endOfWindowMillis(
-                            Calendar.getInstance(), store.window
-                        )
-                        Log.d(TAG, "reto resuelto, desbloqueado hasta ${store.unlockedUntil}")
+                        if (!testMode) {
+                            store.unlockedUntil = ScheduleLogic.endOfWindowMillis(
+                                Calendar.getInstance(), store.window
+                            )
+                            Log.d(TAG, "reto resuelto, desbloqueado hasta ${store.unlockedUntil}")
+                        } else {
+                            Log.d(TAG, "reto de prueba resuelto (no modifica el horario)")
+                        }
                         removeOverlay()
                     } else {
                         progress.text = "Problema ${index + 1} de ${problems.size}"
@@ -185,7 +218,15 @@ class BlockAccessibilityService : AccessibilityService() {
             textSize = 13f
             setTextColor(Color.rgb(170, 160, 155))
             gravity = Gravity.CENTER
-            setPadding(0, 32, 0, 0)
+            setPadding(0, 24, 0, 0)
+        }
+        val exitButton = Button(themedContext).apply {
+            text = "Salir al inicio (las apps siguen bloqueadas)"
+            textSize = 13f
+            setTextColor(Color.WHITE)
+            setBackgroundColor(Color.rgb(92, 79, 72))
+            setPadding(16, 12, 16, 12)
+            setOnClickListener { exitChallenge() }
         }
 
         root.addView(title)
@@ -196,6 +237,7 @@ class BlockAccessibilityService : AccessibilityService() {
         root.addView(error)
         root.addView(button)
         root.addView(hint)
+        root.addView(exitButton)
 
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -212,6 +254,7 @@ class BlockAccessibilityService : AccessibilityService() {
         runCatching {
             windowManager.addView(root, params)
             overlayView = root
+            overlayIsTest = testMode
             input.post {
                 input.requestFocus()
                 runCatching {
@@ -228,6 +271,10 @@ class BlockAccessibilityService : AccessibilityService() {
         /** Lo consulta la pantalla de diagnóstico para saber si el sistema tiene el servicio enlazado. */
         @Volatile
         var isConnected: Boolean = false
+            private set
+
+        @Volatile
+        var instance: BlockAccessibilityService? = null
             private set
     }
 }

@@ -288,13 +288,18 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
 
             OutlinedButton(
                 onClick = {
-                    context.startActivity(
-                        Intent(context, ChallengeActivity::class.java)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
+                    val service = BlockAccessibilityService.instance
+                    if (service != null && BlockAccessibilityService.isConnected) {
+                        service.showTestOverlay()
+                    } else {
+                        context.startActivity(
+                            Intent(context, ChallengeActivity::class.java)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
                 },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Ver el reto completo") }
+            ) { Text("Probar ventana de bloqueo (y el botón Salir)") }
         }
     }
 
