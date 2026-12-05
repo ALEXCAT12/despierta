@@ -55,9 +55,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.alinus.despierta.BlockAccessibilityService
-import com.alinus.despierta.ChallengeActivity
+import com.alinus.despierta.BlockOverlay
+import com.alinus.despierta.LockForegroundService
 import com.alinus.despierta.Permissions
 import com.alinus.despierta.R
+import com.alinus.despierta.SettingsStore
 
 data class DiagnosticCheck(val name: String, val ok: Boolean, val detail: String)
 
@@ -105,10 +107,12 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
     var checks by remember { mutableStateOf(emptyList<DiagnosticCheck>()) }
     var askAboutRedBox by remember { mutableStateOf(false) }
     var overlayFailure by remember { mutableStateOf<String?>(null) }
+    var monitorMode by remember { mutableStateOf(SettingsStore(context).monitorMode) }
 
     fun refresh() {
         val serviceEnabled = Permissions.isAccessibilityEnabled(context)
         val serviceConnected = BlockAccessibilityService.isConnected
+        val usageAccess = Permissions.hasUsageStatsPermission(context)
         val overlay = Settings.canDrawOverlays(context)
         val notifications = Permissions.hasNotificationPermission(context) &&
             NotificationManagerCompat.from(context).areNotificationsEnabled()
@@ -116,9 +120,12 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
 
         checks = listOf(
             DiagnosticCheck(
-                "Servicio de accesibilidad",
-                serviceEnabled && serviceConnected,
-                when {
+                if (monitorMode == SettingsStore.MODE_USAGE) "Acceso a datos de uso" else "Servicio de accesibilidad",
+                if (monitorMode == SettingsStore.MODE_USAGE) usageAccess else serviceEnabled && serviceConnected,
+                if (monitorMode == SettingsStore.MODE_USAGE) {
+                    if (usageAccess) "Concedido: Despierta puede detectar qué app está al frente."
+                    else "No concedido: activa el acceso para Despierta en Ajustes → Acceso a datos de uso."
+                } else when {
                     serviceEnabled && serviceConnected -> "Permiso concedido y servicio conectado"
                     serviceEnabled -> "Permiso concedido, pero el servicio no está conectado. Abre la app o reinicia el móvil."
                     else -> "No concedido: la app no puede detectar cuándo abres TikTok o Instagram."
@@ -185,6 +192,18 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
         runCatching { context.startActivity(intent) }
     }
 
+    fun selectMonitorMode(mode: String) {
+        monitorMode = mode
+        SettingsStore(context).monitorMode = mode
+        runCatching { LockForegroundService.start(context) }
+        if (mode == SettingsStore.MODE_USAGE && !Permissions.hasUsageStatsPermission(context)) {
+            openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+        } else if (mode == SettingsStore.MODE_ACCESSIBILITY && !Permissions.isAccessibilityEnabled(context)) {
+            openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+        }
+        refresh()
+    }
+
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) refresh()
@@ -226,6 +245,36 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                 style = MaterialTheme.typography.titleMedium,
                 color = NeonWhite
             )
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color(0x1AFFFFFF), contentColor = NeonWhite),
+                border = BorderStroke(1.dp, NeonBlue.copy(alpha = 0.7f))
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text("Método de detección", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "El modo de estadísticas de uso permite probar Despierta sin tener su servicio de accesibilidad activo. " +
+                            "Puede detectar la app con un pequeño retraso.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    ActionButton(
+                        if (monitorMode == SettingsStore.MODE_USAGE) "✓ Estadísticas de uso (sin accesibilidad)" else "Usar estadísticas de uso",
+                        R.drawable.ic_edge_eye
+                    ) { selectMonitorMode(SettingsStore.MODE_USAGE) }
+                    Spacer(Modifier.height(6.dp))
+                    ActionButton(
+                        if (monitorMode == SettingsStore.MODE_ACCESSIBILITY) "✓ Accesibilidad (más inmediata)" else "Usar accesibilidad",
+                        R.drawable.ic_edge_gear
+                    ) { selectMonitorMode(SettingsStore.MODE_ACCESSIBILITY) }
+                    if (monitorMode == SettingsStore.MODE_USAGE && !Permissions.hasUsageStatsPermission(context)) {
+                        Spacer(Modifier.height(8.dp))
+                        ActionButton("Conceder acceso a datos de uso", R.drawable.ic_edge_gear) {
+                            openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+                        }
+                    }
+                }
+            }
             checks.forEach { check ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -305,15 +354,27 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                     Text("Apps de banca (Nu, etc.)", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Los bancos bloquean el ingreso cuando detectan cualquier servicio de " +
-                            "accesibilidad activo. Despierta solo observa cambios de ventana: " +
-                            "no lee tu pantalla y no tiene permiso de internet. Para usar Nu, " +
-                            "desactiva el servicio y vuelve a activarlo cuando termines.",
+                        if (monitorMode == SettingsStore.MODE_USAGE) {
+                            "Estás probando estadísticas de uso para que Despierta no dependa de accesibilidad. " +
+                                "El reto sigue apareciendo como ventana sobre otras apps; comprobaremos si Nu también " +
+                                "reacciona a ese permiso."
+                        } else {
+                            "Los bancos pueden bloquear el ingreso cuando detectan accesibilidad activa. " +
+                                "Prueba el modo de estadísticas de uso arriba para mantener Despierta funcionando " +
+                                "sin ese servicio."
+                        },
                         style = MaterialTheme.typography.bodySmall
                     )
                     Spacer(Modifier.height(12.dp))
-                    ActionButton("Pausar accesibilidad para banca", R.drawable.ic_edge_gear) {
-                        openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                    ActionButton(
+                        if (monitorMode == SettingsStore.MODE_USAGE) "Abrir acceso a datos de uso" else "Probar modo sin accesibilidad",
+                        R.drawable.ic_edge_gear
+                    ) {
+                        if (monitorMode == SettingsStore.MODE_USAGE) {
+                            openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+                        } else {
+                            selectMonitorMode(SettingsStore.MODE_USAGE)
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -342,15 +403,13 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
             }
 
             ActionButton("Probar ventana de bloqueo (y el botón Salir)", R.drawable.ic_edge_rocket) {
-                val service = BlockAccessibilityService.instance
-                if (service != null && BlockAccessibilityService.isConnected) {
-                    service.showTestOverlay()
-                } else {
-                    context.startActivity(
-                        Intent(context, ChallengeActivity::class.java)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
-                }
+                BlockOverlay.show(
+                    context = context,
+                    overlayOwner = context,
+                    packageName = context.packageName,
+                    testMode = true,
+                    onExit = { BlockOverlay.launchHome(context) }
+                )
             }
         }
     }

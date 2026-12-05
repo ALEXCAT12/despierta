@@ -29,7 +29,12 @@ Si tienes el móvil conectado por USB con depuración activada, también puedes 
 
 ## Diagnóstico
 
-En la pantalla principal, pulsa **Abrir diagnóstico** (dentro de la tarjeta Permisos). Esa pantalla:
+En la pantalla principal, pulsa **Abrir diagnóstico** (dentro de la tarjeta Permisos). Ahí puedes elegir el **método de detección**:
+
+- **Accesibilidad**: más inmediato, pero los bancos como Nu pueden bloquear el ingreso al detectarlo.
+- **Estadísticas de uso** (recomendado si usas banca): no activa el servicio de accesibilidad; detecta la app enForeground con un pequeño retraso. Necesita el permiso especial **Acceso a datos de uso**.
+
+Esa pantalla:
 
 - comprueba que el servicio de accesibilidad esté realmente conectado, no solo marcado como activo;
 - verifica superposición, notificaciones y optimización de batería;
@@ -110,7 +115,7 @@ Las tipografías **Orbitron** y **Space Grotesk** son de Google Fonts, licencia 
 ## Limitaciones
 
 - Sin root no es posible impedir que alguien desactive los permisos desde Ajustes; la app pone fricción, no una barrera de seguridad.
-- **Bancos (Nu, etc.)**: pueden bloquear el ingreso si detectan un servicio de accesibilidad activo, aunque Despierta solo observa cambios de ventana, no lee la pantalla y no tiene permiso de internet. En Diagnóstico hay un atajo para pausar la accesibilidad mientras usas la banca y reactivarla después. El aviso permanente también indica cuándo el bloqueo está pausado.
+- **Bancos (Nu, etc.)**: bloquean el ingreso si detectan un servicio de accesibilidad activo, aunque Despierta no lee la pantalla ni tiene permiso de internet. Solución: en **Diagnóstico → Método de detección** elige **Estadísticas de uso** y concede "Acceso a datos de uso"; así puedes usar Nu sin desactivar nada. El bloqueo puede aparecer con un retraso de hasta ~1 segundo.
 - Los nombres de paquete por defecto son `com.zhiliaoapp.musically` (TikTok) y `com.instagram.android`. Usa **Elegir apps** para seleccionar las tuyas reales si difieren.
 - Si tu ROM mata servicios en segundo plano, activa la exención de batería; el servicio de accesibilidad sigue siendo el que aplica el bloqueo.
 

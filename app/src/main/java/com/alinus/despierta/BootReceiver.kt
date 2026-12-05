@@ -19,7 +19,12 @@ class BootReceiver : BroadcastReceiver() {
         runCatching { LockForegroundService.start(context) }
 
         val missing = mutableListOf<String>()
-        if (!Permissions.isAccessibilityEnabled(context)) missing += "accesibilidad"
+        val store = SettingsStore(context)
+        if (store.monitorMode == SettingsStore.MODE_USAGE) {
+            if (!Permissions.hasUsageStatsPermission(context)) missing += "acceso a datos de uso"
+        } else if (!Permissions.isAccessibilityEnabled(context)) {
+            missing += "accesibilidad"
+        }
         if (!Settings.canDrawOverlays(context)) missing += "mostrar sobre otras apps"
         if (!Permissions.hasNotificationPermission(context)) missing += "notificaciones"
 

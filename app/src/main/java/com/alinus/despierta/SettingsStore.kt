@@ -46,6 +46,11 @@ class SettingsStore(context: Context) {
         get() = prefs.getLong(KEY_UNLOCKED_UNTIL, 0L)
         set(value) = prefs.edit().putLong(KEY_UNLOCKED_UNTIL, value).apply()
 
+    /** "accessibility" o "usage": cómo se detecta la app abierta. */
+    var monitorMode: String
+        get() = prefs.getString(KEY_MONITOR_MODE, MODE_ACCESSIBILITY) ?: MODE_ACCESSIBILITY
+        set(value) = prefs.edit().putString(KEY_MONITOR_MODE, value).apply()
+
     val window: TimeWindow
         get() = TimeWindow(startHour * 60 + startMinute, endHour * 60 + endMinute)
 
@@ -80,6 +85,10 @@ class SettingsStore(context: Context) {
         private const val KEY_COUNT = "count"
         private const val KEY_PACKAGES = "packages"
         private const val KEY_UNLOCKED_UNTIL = "unlocked_until"
+        private const val KEY_MONITOR_MODE = "monitor_mode"
+
+        const val MODE_ACCESSIBILITY = "accessibility"
+        const val MODE_USAGE = "usage"
         private const val KEY_DAY = "day"
         private const val KEY_BLOCKS = "blocks_today"
 

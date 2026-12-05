@@ -86,8 +86,10 @@ fun MainScreen() {
     var problemCount by remember { mutableIntStateOf(store.problemCount) }
     var blocksToday by remember { mutableIntStateOf(store.blocksToday()) }
     var unlockUntil by remember { mutableStateOf(store.unlockedUntil) }
+    var monitorMode by remember { mutableStateOf(store.monitorMode) }
 
     var accessibilityOk by remember { mutableStateOf(Permissions.isAccessibilityEnabled(context)) }
+    var usageAccessOk by remember { mutableStateOf(Permissions.hasUsageStatsPermission(context)) }
     var overlayOk by remember { mutableStateOf(Permissions.canDrawOverlays(context)) }
     var notificationsOk by remember { mutableStateOf(Permissions.hasNotificationPermission(context)) }
     var batteryOk by remember { mutableStateOf(Permissions.isIgnoringBatteryOptimizations(context)) }
@@ -108,7 +110,9 @@ fun MainScreen() {
         problemCount = store.problemCount
         blocksToday = store.blocksToday()
         unlockUntil = store.unlockedUntil
+        monitorMode = store.monitorMode
         accessibilityOk = Permissions.isAccessibilityEnabled(context)
+        usageAccessOk = Permissions.hasUsageStatsPermission(context)
         overlayOk = Permissions.canDrawOverlays(context)
         notificationsOk = Permissions.hasNotificationPermission(context)
         batteryOk = Permissions.isIgnoringBatteryOptimizations(context)
@@ -169,15 +173,29 @@ fun MainScreen() {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             SectionCard("Permisos") {
-                PermissionRow(
-                    label = "Accesibilidad (necesario)",
-                    ok = accessibilityOk,
-                    optional = false,
-                    iconRes = R.drawable.ic_edge_gear
-                ) {
-                    context.startActivity(
-                        Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
+                if (monitorMode == SettingsStore.MODE_USAGE) {
+                    PermissionRow(
+                        label = "Acceso a datos de uso (necesario)",
+                        ok = usageAccessOk,
+                        optional = false,
+                        iconRes = R.drawable.ic_edge_gear
+                    ) {
+                        context.startActivity(
+                            Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
+                } else {
+                    PermissionRow(
+                        label = "Accesibilidad (necesario)",
+                        ok = accessibilityOk,
+                        optional = false,
+                        iconRes = R.drawable.ic_edge_gear
+                    ) {
+                        context.startActivity(
+                            Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
                 }
                 PermissionRow(
                     label = "Mostrar sobre otras apps (necesario)",
@@ -260,7 +278,7 @@ fun MainScreen() {
                             enabled = value
                             store.enabled = value
                             if (value) {
-                                if (accessibilityOk) runCatching { LockForegroundService.start(context) }
+                                runCatching { LockForegroundService.start(context) }
                             } else {
                                 LockForegroundService.stop(context)
                                 store.clearUnlock()
