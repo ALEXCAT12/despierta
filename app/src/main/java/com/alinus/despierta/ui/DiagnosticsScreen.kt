@@ -408,7 +408,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                     overlayOwner = context,
                     packageName = context.packageName,
                     testMode = true,
-                    onExit = { BlockOverlay.launchHome(context) }
+                    onExit = { BlockOverlay.launchHomeViaActivity(context) }
                 )
             }
         }

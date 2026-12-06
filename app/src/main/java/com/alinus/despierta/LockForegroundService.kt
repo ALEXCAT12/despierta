@@ -115,7 +115,7 @@ class LockForegroundService : Service() {
                     context = this,
                     overlayOwner = this,
                     packageName = foregroundPackage,
-                    onExit = { BlockOverlay.launchHome(this) }
+                    onExit = { BlockOverlay.launchHomeViaActivity(this) }
                 )
             } else if (!blockedNow && BlockOverlay.isOwnedBy(this)) {
                 BlockOverlay.remove(this)

@@ -84,8 +84,10 @@ object BlockOverlay {
         val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
         fun exit() {
-            remove()
+            // Primero pedimos el escritorio y dejamos la ventana un instante para
+            // que no se vea la app bloqueada mientras se hace la transición.
             onExit()
+            handler.postDelayed({ remove() }, 400L)
         }
 
         val exitOnBack = View.OnKeyListener { _, keyCode, event ->
@@ -109,6 +111,24 @@ object BlockOverlay {
             isFocusable = true
             setOnKeyListener(exitOnBack)
         }
+
+        val topBar = LinearLayout(themedContext).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        val topExit = Button(themedContext).apply {
+            text = "Salir al inicio"
+            textSize = 12f
+            setTextColor(Color.WHITE)
+            setBackgroundColor(Color.rgb(18, 42, 58))
+            setPadding(12, 8, 12, 8)
+            setOnClickListener { exit() }
+        }
+        topBar.addView(topExit)
 
         val icon = ImageView(themedContext).apply {
             setImageResource(R.drawable.ic_edge_lock)
@@ -202,6 +222,7 @@ object BlockOverlay {
             setOnClickListener { exit() }
         }
 
+        root.addView(topBar)
         root.addView(icon)
         root.addView(title)
         root.addView(subtitle)
@@ -246,6 +267,16 @@ object BlockOverlay {
         runCatching {
             context.startActivity(
                 Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
+    }
+
+    /** Sale al escritorio abriendo antes una actividad visible de la app. */
+    fun launchHomeViaActivity(context: Context) {
+        runCatching {
+            context.startActivity(
+                Intent(context, ExitActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
         }
