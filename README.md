@@ -105,7 +105,7 @@ keyPassword=...
 
 Y compila con `./gradlew assembleRelease`. El APK queda en `app/build/outputs/apk/release/app-release.apk`.
 
-Licencia: **MIT**. Consulta el archivo `LICENSE`.
+Licencia: **GPL-3.0 only** para scripts/escritorio y **AGPL-3.0 only** para el codigo Android. Consulta `LICENSE`, `LICENSE-GPL-3.0.txt` y `LICENSE-AGPL-3.0.txt`.
 
 Los iconos usados (convertidos a `vectorDrawable`) provienen del paquete **Edge_Icons**, que acompañaba el set de assets; gracias por compartirlos.
 
